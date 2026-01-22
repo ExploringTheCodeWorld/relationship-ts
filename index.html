@@ -1,0 +1,824 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8"/>
+    <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
+    <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=0"/>
+    <meta name="keywords" content="家庭称谓,亲戚称呼,亲戚称谓,亲戚叫法,亲属关系,亲属称谓,关系计算器,亲戚计算器,称呼计算器,称谓计算器,辈分计算器,亲戚关系大全,亲戚称呼大全"/>
+    <meta name="description" content="中国亲戚关系计算器 - TypeScript优化版"/>
+    <title>亲戚关系计算器 - TypeScript版</title>
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            font: 14px/1.5 "Microsoft YaHei", sans-serif;
+            margin: 0;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: #fff;
+            border-radius: 12px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            overflow: hidden;
+        }
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #fff;
+            padding: 30px;
+            text-align: center;
+        }
+        .header h1 {
+            margin: 0 0 10px 0;
+            font-size: 28px;
+        }
+        .header .subtitle {
+            opacity: 0.9;
+            font-size: 14px;
+        }
+        .header .version-badge {
+            display: inline-block;
+            background: rgba(255,255,255,0.2);
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            margin-top: 10px;
+        }
+        .main {
+            padding: 30px;
+        }
+        .tabs {
+            display: flex;
+            border-bottom: 2px solid #e0e0e0;
+            margin-bottom: 20px;
+        }
+        .tab {
+            padding: 12px 24px;
+            cursor: pointer;
+            background: none;
+            border: none;
+            font-size: 15px;
+            color: #666;
+            transition: all 0.3s;
+            position: relative;
+        }
+        .tab:hover {
+            color: #667eea;
+        }
+        .tab.active {
+            color: #667eea;
+            font-weight: bold;
+        }
+        .tab.active::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: #667eea;
+        }
+        .panel {
+            display: none;
+        }
+        .panel.active {
+            display: block;
+        }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 500;
+        }
+        .radio-group {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+        .radio-label {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            cursor: pointer;
+        }
+        .radio-label input[type="radio"] {
+            margin: 0;
+        }
+        textarea, input[type="text"] {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 14px;
+            font-family: inherit;
+            transition: border-color 0.3s;
+        }
+        textarea:focus, input[type="text"]:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        textarea {
+            min-height: 80px;
+            resize: vertical;
+        }
+        .result-box {
+            background: #f8f9fa;
+            border-radius: 6px;
+            padding: 15px;
+            min-height: 80px;
+            white-space: pre-wrap;
+            word-break: break-all;
+        }
+        .btn-group {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 15px;
+        }
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+        .btn-primary { background: #667eea; color: #fff; }
+        .btn-success { background: #28a745; color: #fff; }
+        .btn-danger { background: #dc3545; color: #fff; }
+        .btn-warning { background: #ffc107; color: #333; }
+        .btn-small {
+            padding: 6px 12px;
+            font-size: 13px;
+            background: #e9ecef;
+            color: #333;
+        }
+        .btn-small:hover {
+            background: #667eea;
+            color: #fff;
+        }
+        .btn-small:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+            background: #e9ecef !important;
+            color: #999 !important;
+        }
+        .quick-btns {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-bottom: 15px;
+        }
+        .info-box {
+            background: #e7f3ff;
+            border-left: 4px solid #2196F3;
+            padding: 15px;
+            border-radius: 4px;
+            margin-top: 20px;
+        }
+        .info-box h4 {
+            margin: 0 0 10px 0;
+            color: #1976D2;
+        }
+        .info-box p {
+            margin: 5px 0;
+            color: #555;
+        }
+        .stats {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+        .stat-item {
+            text-align: center;
+        }
+        .stat-value {
+            font-size: 28px;
+            font-weight: bold;
+            color: #667eea;
+        }
+        .stat-label {
+            color: #666;
+            font-size: 12px;
+        }
+        .features {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+            margin-top: 30px;
+        }
+        .feature-card {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            text-align: center;
+        }
+        .feature-icon {
+            font-size: 32px;
+            margin-bottom: 10px;
+        }
+        .feature-title {
+            font-weight: bold;
+            margin-bottom: 8px;
+            color: #333;
+        }
+        .feature-desc {
+            color: #666;
+            font-size: 13px;
+        }
+        .footer {
+            text-align: center;
+            padding: 20px;
+            color: #666;
+            font-size: 13px;
+            border-top: 1px solid #e0e0e0;
+        }
+        @media (max-width: 768px) {
+            .main { padding: 15px; }
+            .tabs { overflow-x: auto; }
+            .tab { padding: 10px 15px; white-space: nowrap; }
+            .btn-group { flex-direction: column; }
+            .btn { width: 100%; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎎 中国亲戚关系计算器</h1>
+            <p class="subtitle">逢年过节遇到三姑六婆，拒绝叫不出口的尴尬！轻松搞定亲戚关系～</p>
+            <span class="version-badge">TypeScript 优化版 | Map数据结构 | LRU缓存</span>
+        </div>
+
+        <div class="main">
+            <div class="stats">
+                <div class="stat-item">
+                    <div class="stat-value" id="dataCount">-</div>
+                    <div class="stat-label">收录关系</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value">3</div>
+                    <div class="stat-label">方言模式</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value">TS</div>
+                    <div class="stat-label">类型安全</div>
+                </div>
+            </div>
+
+            <div class="tabs">
+                <button class="tab active" data-tab="tab1">关系找称呼</button>
+                <button class="tab" data-tab="tab2">称呼找关系</button>
+                <button class="tab" data-tab="tab3">两者间称呼</button>
+                <button class="tab" data-tab="tab4">两者的合称</button>
+            </div>
+
+            <!-- Tab 1: 关系找称呼 -->
+            <div class="panel active" id="tab1">
+                <div class="form-group">
+                    <label>区域模式：</label>
+                    <div class="radio-group">
+                        <label class="radio-label">
+                            <input type="radio" name="mode" value="default" checked> 默认
+                        </label>
+                        <label class="radio-label">
+                            <input type="radio" name="mode" value="north"> 北方地区
+                        </label>
+                        <label class="radio-label">
+                            <input type="radio" name="mode" value="guangdong"> 粤语惯用
+                        </label>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>我的性别：</label>
+                    <div class="radio-group">
+                        <label class="radio-label">
+                            <input type="radio" name="sex" value="1" checked> 男
+                        </label>
+                        <label class="radio-label">
+                            <input type="radio" name="sex" value="0"> 女
+                        </label>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>称呼方式：</label>
+                    <div class="radio-group">
+                        <label class="radio-label">
+                            <input type="radio" name="reverse" value="0" checked> 我称呼对方
+                        </label>
+                        <label class="radio-label">
+                            <input type="radio" name="reverse" value="1"> 对方称呼我
+                        </label>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>快速输入：</label>
+                    <div class="quick-btns">
+                        <button class="btn btn-small" data-value="爸爸">父</button>
+                        <button class="btn btn-small" data-value="妈妈">母</button>
+                        <button class="btn btn-small" data-value="老公">夫</button>
+                        <button class="btn btn-small" data-value="老婆">妻</button>
+                        <button class="btn btn-small" data-value="哥哥">兄</button>
+                        <button class="btn btn-small" data-value="弟弟">弟</button>
+                        <button class="btn btn-small" data-value="姐姐">姐</button>
+                        <button class="btn btn-small" data-value="妹妹">妹</button>
+                        <button class="btn btn-small" data-value="儿子">子</button>
+                        <button class="btn btn-small" data-value="女儿">女</button>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>输入关系链（用"的"连接）：</label>
+                    <textarea id="tab1-input" placeholder="例如：爸爸的妈妈、哥哥的老婆..."></textarea>
+                </div>
+                <div class="btn-group">
+                    <button class="btn btn-warning" id="tab1-back">回退</button>
+                    <button class="btn btn-danger" id="tab1-clear">清空</button>
+                    <button class="btn btn-success" id="tab1-calc">计算</button>
+                </div>
+                <div class="form-group">
+                    <label>计算结果：</label>
+                    <div class="result-box" id="tab1-result"></div>
+                </div>
+            </div>
+
+            <!-- Tab 2: 称呼找关系 -->
+            <div class="panel" id="tab2">
+                <div class="form-group">
+                    <label>输入称呼：</label>
+                    <input type="text" id="tab2-input" placeholder="例如：舅舅、奶奶、外公...">
+                </div>
+                <div class="btn-group">
+                    <button class="btn btn-danger" id="tab2-clear">清空</button>
+                    <button class="btn btn-success" id="tab2-calc">计算</button>
+                </div>
+                <div class="form-group">
+                    <label>计算结果：</label>
+                    <div class="result-box" id="tab2-result"></div>
+                </div>
+                <div class="info-box">
+                    <h4>应用场景</h4>
+                    <p>• 七舅姥爷和我什么关系？</p>
+                    <p>• 三叔公是什么亲戚？</p>
+                    <p>• 侄子和外甥的区别在哪里？</p>
+                </div>
+            </div>
+
+            <!-- Tab 3: 两者间称呼 -->
+            <div class="panel" id="tab3">
+                <div class="form-group">
+                    <label>
+                        <input type="checkbox" id="tab3-optimal" checked> 使用最短关系
+                    </label>
+                </div>
+                <div class="form-group">
+                    <label>前者：</label>
+                    <input type="text" id="tab3-person" placeholder="例如：爸爸">
+                </div>
+                <div class="form-group">
+                    <label>称呼方式：</label>
+                    <div class="radio-group">
+                        <label class="radio-label">
+                            <input type="radio" name="reverse2" value="1" checked> 前者称呼后者
+                        </label>
+                        <label class="radio-label">
+                            <input type="radio" name="reverse2" value="0"> 后者称呼前者
+                        </label>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>后者：</label>
+                    <input type="text" id="tab3-target" placeholder="例如：舅舅">
+                </div>
+                <div class="btn-group">
+                    <button class="btn btn-danger" id="tab3-clear">清空</button>
+                    <button class="btn btn-success" id="tab3-calc">计算</button>
+                </div>
+                <div class="form-group">
+                    <label>计算结果：</label>
+                    <div class="result-box" id="tab3-result"></div>
+                </div>
+                <div class="info-box">
+                    <h4>应用场景</h4>
+                    <p>• 外舅公是我妈的谁？</p>
+                    <p>• 我爸应该叫舅老爷什么？</p>
+                </div>
+            </div>
+
+            <!-- Tab 4: 两者的合称 -->
+            <div class="panel" id="tab4">
+                <div class="form-group">
+                    <label>
+                        <input type="checkbox" id="tab4-optimal" checked> 使用最短关系
+                    </label>
+                </div>
+                <div class="form-group">
+                    <label>前者：</label>
+                    <input type="text" id="tab4-person" placeholder="例如：奶奶">
+                </div>
+                <div class="form-group" style="text-align:center;">
+                    <span style="font-size:24px;color:#999;">+</span>
+                </div>
+                <div class="form-group">
+                    <label>后者：</label>
+                    <input type="text" id="tab4-target" placeholder="例如：外婆">
+                </div>
+                <div class="btn-group">
+                    <button class="btn btn-danger" id="tab4-clear">清空</button>
+                    <button class="btn btn-success" id="tab4-calc">计算</button>
+                </div>
+                <div class="form-group">
+                    <label>计算结果：</label>
+                    <div class="result-box" id="tab4-result"></div>
+                </div>
+                <div class="info-box">
+                    <h4>应用场景</h4>
+                    <p>• 奶奶和外婆之间什么关系？</p>
+                    <p>• 舅公和爷爷是什么关系？</p>
+                </div>
+            </div>
+
+            <div class="features">
+                <div class="feature-card">
+                    <div class="feature-icon">🚀</div>
+                    <div class="feature-title">性能优化</div>
+                    <div class="feature-desc">使用Map数据结构，O(1)查找效率</div>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">💾</div>
+                    <div class="feature-title">LRU缓存</div>
+                    <div class="feature-desc">智能缓存常用查询结果</div>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">📝</div>
+                    <div class="feature-title">TypeScript</div>
+                    <div class="feature-desc">完整类型定义，类型安全</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="footer">
+            <p>基于 TypeScript 重构优化 | 开源算法 MIT许可</p>
+        </div>
+    </div>
+
+    <!-- 先加载模式数据 -->
+    <script src="./dist/relationship-mode.min.js"></script>
+
+    <!-- 引入TypeScript编译后的模块 -->
+    <script type="module">
+        import relationship from './dist/relationship.min.mjs';
+
+        // 显示数据量
+        document.getElementById('dataCount').textContent = relationship.dataCount || '3000+';
+
+        // 设置方言模式
+        if (window.relationshipMode) {
+            for (let key in window.relationshipMode) {
+                relationship.setMode(key, window.relationshipMode[key]['data']);
+            }
+        }
+
+        // 标签页切换
+        const tabs = document.querySelectorAll('.tab');
+        const panels = document.querySelectorAll('.panel');
+
+        tabs.forEach((tab, index) => {
+            tab.addEventListener('click', () => {
+                tabs.forEach(t => t.classList.remove('active'));
+                panels.forEach(p => p.classList.remove('active'));
+                tab.classList.add('active');
+                panels[index].classList.add('active');
+            });
+        });
+
+        // ============ Tab 1: 关系找称呼 ============
+        const tab1Input = document.getElementById('tab1-input');
+        const tab1Result = document.getElementById('tab1-result');
+        const tab1SmallBtns = document.querySelectorAll('#tab1 .btn-small');
+
+        // 关系词到性别的映射
+        // 1=男性, 0=女性, -1=未知/两者皆可
+        const relationGenderMap = {
+            '爸爸': 1, '父亲': 1, '父': 1, '老爸': 1, '爹地': 1, '老窦': 1,
+            '妈妈': 0, '母亲': 0, '母': 0, '老妈': 0, '妈咪': 0, '老母': 0,
+            '老公': 1, '丈夫': 1, '夫': 1, '先生': 1,
+            '老婆': 0, '妻子': 0, '妻': 0, '太太': 0, '爱人': -1, '新妇': 0,
+            '哥哥': 1, '兄': 1, '大哥': 1, '大佬': 1,
+            '弟弟': 1, '弟': 1, '细佬': 1,
+            '姐姐': 0, '姐': 0, '大姐': 0,
+            '妹妹': 0, '妹': 0,
+            '儿子': 1, '子': 1, '仔': 1,
+            '女儿': 0, '女': 0
+        };
+
+        // 按钮到需要的目标性别
+        // 夫:需要女性, 妻:需要男性
+        const buttonTargetGender = {
+            '老公': 'male',    // 需要"我"是女性
+            '夫': 'male',
+            '老婆': 'female',  // 需要"我"是男性
+            '妻': 'female'
+        };
+
+        // 根据当前输入更新按钮状态
+        function updateButtonsByInput() {
+            const value = tab1Input.value.trim();
+            if (!value) {
+                // 没有输入时，根据"我"的性别判断
+                const mySex = parseInt(document.querySelector('input[name="sex"]:checked').value);
+                tab1SmallBtns.forEach(btn => {
+                    const btnValue = btn.getAttribute('data-value');
+                    const targetGender = buttonTargetGender[btnValue];
+                    if (targetGender === 'male') {
+                        // 夫：需要女性身份
+                        btn.disabled = (mySex === 1);
+                    } else if (targetGender === 'female') {
+                        // 妻：需要男性身份
+                        btn.disabled = (mySex === 0);
+                    } else {
+                        btn.disabled = false;
+                    }
+                });
+                return;
+            }
+
+            // 获取最后一个关系词
+            const parts = value.split('的');
+            const lastRelation = parts[parts.length - 1];
+
+            // 判断最后一个关系词的性别
+            let lastSex = relationGenderMap[lastRelation];
+            if (lastSex === undefined) {
+                // 尝试通过API查询
+                try {
+                    const chainResult = relationship({ text: lastRelation, sex: -1, type: 'chain' });
+                    if (chainResult.length > 0) {
+                        const chain = chainResult[0];
+                        // 解析关系链，判断最后一个人
+                        const chainParts = chain.split('的');
+                        const lastPerson = chainParts[chainParts.length - 1];
+                        // 根据最后一个人的性别判断
+                        if (lastPerson.includes('老公') || lastPerson.includes('丈夫') ||
+                            lastPerson.includes('父') || lastPerson.includes('兄') ||
+                            lastPerson.includes('弟') || lastPerson.includes('子') ||
+                            lastPerson.includes('爷') || lastPerson.includes('公') ||
+                            lastPerson.includes('伯') || lastPerson.includes('叔') ||
+                            lastPerson.includes('舅') || lastPerson.includes('哥') ||
+                            lastPerson.includes('男')) {
+                            lastSex = 1;
+                        } else if (lastPerson.includes('老婆') || lastPerson.includes('妻子') ||
+                               lastPerson.includes('母') || lastPerson.includes('姐') ||
+                               lastPerson.includes('妹') || lastPerson.includes('女') ||
+                               lastPerson.includes('婆') || lastPerson.includes('奶') ||
+                               lastPerson.includes('姑') || lastPerson.includes('姨') ||
+                               lastPerson.includes('嫂') || lastPerson.includes('媳') ||
+                               lastPerson.includes('女')) {
+                            lastSex = 0;
+                        }
+                    }
+                } catch (e) {
+                    // 查询失败，保持未知状态
+                }
+            }
+
+            // 根据最后关系人的性别更新按钮状态
+            tab1SmallBtns.forEach(btn => {
+                const btnValue = btn.getAttribute('data-value');
+                const targetGender = buttonTargetGender[btnValue];
+
+                if (targetGender === 'male') {
+                    // 夫：需要对方是女性
+                    btn.disabled = (lastSex === 1);
+                } else if (targetGender === 'female') {
+                    // 妻：需要对方是男性
+                    btn.disabled = (lastSex === 0);
+                } else {
+                    btn.disabled = false;
+                }
+            });
+        }
+
+        // 初始化按钮状态
+        updateButtonsByInput();
+
+        // ===== 自动推导性别功能 (bindChange) =====
+        function bindChange() {
+            const value = tab1Input.value.trim();
+            if (!value) {
+                tab1Result.textContent = '';
+                return;
+            }
+
+            // 分析输入内容，自动推导"我"的性别
+            const input_result = relationship({ text: value.split('的')[0], sex: -1, type: 'chain' });
+            const output_result = relationship({ text: value, sex: -1, type: 'chain' });
+
+            const sexRadios = document.querySelectorAll('input[name="sex"]');
+
+            if (input_result.length) {
+                const isFemale = input_result.every(v => v.split('的').shift() === '老公');
+                const isMale = input_result.every(v => v.split('的').shift() === '老婆');
+                if (isFemale) {
+                    sexRadios[1].checked = true;  // 女
+                } else if (isMale) {
+                    sexRadios[0].checked = true;  // 男
+                }
+            }
+
+            if (output_result.length) {
+                const name = output_result[0].split('的').pop();
+                if (!name) {
+                    updateButtonsByInput();
+                } else {
+                    toggleSex('爸爸,老公,儿子,哥哥,弟弟,兄弟'.indexOf(name) > -1);
+                }
+            }
+
+            // 自动更新按钮状态
+            updateButtonsByInput();
+        }
+
+        // 延迟处理函数
+        let hander = null;
+        function delayedBindChange() {
+            if (hander) clearTimeout(hander);
+            hander = setTimeout(bindChange, 250);
+        }
+
+        // 输入变化时自动推导性别
+        tab1Input.addEventListener('input', delayedBindChange);
+        tab1Input.addEventListener('paste', delayedBindChange);
+
+        // ===== 所有radio切换时自动重新计算 =====
+        // Tab1的所有radio: mode, sex, reverse
+        document.querySelectorAll('#tab1 input[type="radio"]').forEach(radio => {
+            radio.addEventListener('change', () => {
+                if (radio.name === 'sex') {
+                    updateButtonsByInput();
+                }
+                // 如果有计算结果，自动重新计算
+                const resultText = tab1Result.textContent.trim();
+                if (resultText && resultText !== '貌似他/她跟你不是很熟哦!') {
+                    document.getElementById('tab1-calc').click();
+                }
+            });
+        });
+
+        // 快速输入按钮
+        tab1SmallBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                if (btn.disabled) return;
+                const value = tab1Input.value.trim();
+                const name = btn.getAttribute('data-value');
+                tab1Input.value = value ? `${value}的${name}` : name;
+                // 更新按钮状态
+                updateButtonsByInput();
+                // 自动计算
+                document.getElementById('tab1-calc').click();
+            });
+        });
+
+        // 计算按钮
+        document.getElementById('tab1-calc').addEventListener('click', () => {
+            const value = tab1Input.value.trim();
+            if (!value) {
+                tab1Result.textContent = '';
+                return;
+            }
+
+            const mode = document.querySelector('input[name="mode"]:checked').value;
+            const sex = parseInt(document.querySelector('input[name="sex"]:checked').value);
+            const reverse = document.querySelector('input[name="reverse"]:checked').value === '1';
+
+            const result = relationship({ text: value, sex, reverse, mode });
+            tab1Result.textContent = result.length ? result.join('\n') : '貌似他/她跟你不是很熟哦!';
+        });
+
+        // 清空按钮
+        document.getElementById('tab1-clear').addEventListener('click', () => {
+            tab1Input.value = '';
+            tab1Result.textContent = '';
+            // 更新按钮状态
+            updateButtonsByInput();
+        });
+
+        // 回退按钮
+        document.getElementById('tab1-back').addEventListener('click', () => {
+            const value = tab1Input.value.trim();
+            const index = value.lastIndexOf('的');
+            tab1Input.value = value.substr(0, Math.max(0, index));
+            tab1Result.textContent = '';
+            // 更新按钮状态
+            updateButtonsByInput();
+        });
+
+        // ============ Tab 2: 称呼找关系 ============
+        const tab2Input = document.getElementById('tab2-input');
+        const tab2Result = document.getElementById('tab2-result');
+
+        document.getElementById('tab2-calc').addEventListener('click', () => {
+            const value = tab2Input.value.trim();
+            if (!value) {
+                tab2Result.textContent = '';
+                return;
+            }
+
+            const result = relationship({ text: value, type: 'chain' });
+            tab2Result.textContent = result.length ? result.join('\n') : '貌似他/她跟你不是很熟哦!';
+        });
+
+        document.getElementById('tab2-clear').addEventListener('click', () => {
+            tab2Input.value = '';
+            tab2Result.textContent = '';
+        });
+
+        // ============ Tab 3: 两者间称呼 ============
+        const tab3Person = document.getElementById('tab3-person');
+        const tab3Target = document.getElementById('tab3-target');
+        const tab3Result = document.getElementById('tab3-result');
+
+        document.getElementById('tab3-calc').addEventListener('click', () => {
+            let person = tab3Person.value.trim();
+            let target = tab3Target.value.trim();
+
+            if (!person) {
+                tab3Result.textContent = '';
+                return;
+            }
+
+            const reverse = document.querySelector('input[name="reverse2"]:checked').value === '1';
+            if (reverse) {
+                [person, target] = [target, person];
+            }
+
+            const optimal = document.getElementById('tab3-optimal').checked;
+            const result = relationship({ text: person, target, optimal });
+            tab3Result.textContent = result.length ? result.join('\n') : '他们貌似不是很熟哦!';
+        });
+
+        document.getElementById('tab3-clear').addEventListener('click', () => {
+            tab3Person.value = '';
+            tab3Target.value = '';
+            tab3Result.textContent = '';
+        });
+
+        // Tab3: radio切换时自动重新计算
+        document.querySelectorAll('#tab3 input[type="radio"]').forEach(radio => {
+            radio.addEventListener('change', () => {
+                const resultText = tab3Result.textContent.trim();
+                if (resultText && resultText !== '他们貌似不是很熟哦!') {
+                    document.getElementById('tab3-calc').click();
+                }
+            });
+        });
+
+        // ============ Tab 4: 两者的合称 ============
+        const tab4Person = document.getElementById('tab4-person');
+        const tab4Target = document.getElementById('tab4-target');
+        const tab4Result = document.getElementById('tab4-result');
+
+        document.getElementById('tab4-calc').addEventListener('click', () => {
+            const person = tab4Person.value.trim();
+            const target = tab4Target.value.trim();
+
+            if (!person) {
+                tab4Result.textContent = '';
+                return;
+            }
+
+            const optimal = document.getElementById('tab4-optimal').checked;
+            const result = relationship({ text: person, target, type: 'pair', optimal });
+            tab4Result.textContent = result.length ? result.join('\n') : '未找到合称!';
+        });
+
+        document.getElementById('tab4-clear').addEventListener('click', () => {
+            tab4Person.value = '';
+            tab4Target.value = '';
+            tab4Result.textContent = '';
+        });
+
+        // Tab4: radio切换时自动重新计算
+        document.querySelectorAll('#tab4 input[type="radio"]').forEach(radio => {
+            radio.addEventListener('change', () => {
+                const resultText = tab4Result.textContent.trim();
+                if (resultText && resultText !== '未找到合称!') {
+                    document.getElementById('tab4-calc').click();
+                }
+            });
+        });
+    </script>
+</body>
+</html>

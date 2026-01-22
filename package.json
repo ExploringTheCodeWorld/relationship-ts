@@ -1,0 +1,71 @@
+{
+  "name": "relationship-ts",
+  "version": "0.1.0",
+  "description": "Chinese kinship relationship calculator written in TypeScript with optimized performance",
+  "type": "module",
+  "main": "./dist/relationship.min.js",
+  "module": "./dist/relationship.min.mjs",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "import": "./dist/relationship.min.mjs",
+      "require": "./dist/relationship.min.js",
+      "types": "./dist/index.d.ts"
+    },
+    "./mode": {
+      "import": "./dist/relationship-mode.min.mjs",
+      "require": "./dist/relationship-mode.min.js"
+    },
+    "./locale/guangdong": {
+      "import": "./dist/locale/guangdong.min.mjs",
+      "require": "./dist/locale/guangdong.min.js"
+    },
+    "./locale/north": {
+      "import": "./dist/locale/north.min.mjs",
+      "require": "./dist/locale/north.min.js"
+    },
+    "./zh-HK": {
+      "import": "./dist/lang/relationship.zh-HK.min.mjs",
+      "require": "./dist/lang/relationship.zh-HK.min.js"
+    },
+    "./zh-HK/mode": {
+      "import": "./dist/lang/relationship-mode.zh-HK.min.mjs",
+      "require": "./dist/lang/relationship-mode.zh-HK.min.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "rollup -c && gulp",
+    "build:rollup": "rollup -c",
+    "build:locale": "gulp",
+    "dev": "rollup -wc",
+    "type-check": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@rollup/plugin-node-resolve": "^15.3.0",
+    "@rollup/plugin-terser": "^0.4.4",
+    "@rollup/plugin-typescript": "^11.1.6",
+    "@types/node": "^20.10.0",
+    "gulp": "^5.0.0",
+    "gulp-cht": "^2.0.20",
+    "gulp-rename": "^2.0.0",
+    "gulp-replace": "^1.1.4",
+    "rollup": "^4.9.0",
+    "rollup-plugin-dts": "^6.1.0",
+    "through2": "^4.0.2",
+    "tslib": "^2.6.2",
+    "typescript": "^5.3.0"
+  },
+  "keywords": [
+    "relationship",
+    "kinship",
+    "chinese",
+    "family",
+    "genealogy",
+    "typescript"
+  ],
+  "author": "",
+  "license": "MIT"
+}

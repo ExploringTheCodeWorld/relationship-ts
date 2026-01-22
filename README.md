@@ -105,9 +105,6 @@ relationship({ text: '爸爸的妈妈' });
 relationship({ text: '妈妈的妈妈的哥哥' });
 // => ['舅外公']
 
-// 指定性别
-relationship({ text: '爸爸的哥哥', sex: 1 });
-// => ['伯父', '伯伯', '大伯']
 ```
 
 ### 反向查询

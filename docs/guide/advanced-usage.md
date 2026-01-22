@@ -51,7 +51,7 @@ console.log(data); // Map 结构的数据表
 
 ```ts
 const count = relationship.dataCount;
-console.log(`当前数据量: ${count}`); // 当前数据量: 3000+
+console.log(`当前数据量: ${count}`); 
 ```
 
 ## 使用内置方言

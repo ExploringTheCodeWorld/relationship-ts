@@ -37,7 +37,7 @@ let lastMode = 'default';
  * // 计算两个对象之间的关系
  * relationship({ text: '爸爸', target: '哥哥' }) // ['伯父', '伯伯']
  */
-export function relationship(parameter: string | RelationshipOptions): string[] {
+function relationship(parameter: string | RelationshipOptions): string[] {
   // 解析自然语言表达式
   let options: ParsedOptions;
   if (typeof parameter === 'string') {
@@ -166,6 +166,3 @@ setIdModeData(defaultModeData);
 cache.initialize(defaultModeData);
 
 export default relationship;
-
-// 重新导出常用类型
-export type { RelationshipOptions, Sex, Chain, OutputType } from './types.js';

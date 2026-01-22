@@ -11,14 +11,17 @@ const pkg = JSON.parse(readFileSync('./package.json', 'utf-8'));
 const now = new Date();
 const date = new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().substr(0, 10);
 const banner = `/*!
- * ${pkg.name} v${pkg.version}
- * ${pkg.description}
- * 
+ * relationship.js 
+ * Chinese kinship relationship calculator
+ * https://github.com/mumuy/relationship
+ *
  * Based on mumuy/relationship (https://github.com/mumuy/relationship)
- * Copyright (c) 2016-present
+ * Copyright (c) 2016-present mumuy
+ * Released under the MIT License
  *
- * Released under the ${pkg.license} License
- *
+ * TypeScript Port by ${pkg.author}
+ * Repository: ${pkg.repository?.url || pkg.repository}
+ * Version: ${pkg.version}
  * Created on: ${date}
  */`;
 

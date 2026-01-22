@@ -2,8 +2,12 @@
 
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.3+-blue.svg)](https://www.typescriptlang.org/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+[![Documentation](https://img.shields.io/badge/docs-online-green.svg)](https://docs.qinyimo.cn/)
+[![Demo](https://img.shields.io/badge/demo-online-blue.svg)](https://example.qinyimo.cn/)
 
 中文亲戚关系计算器的 **TypeScript 重构版本**，针对性能和移动端兼容性进行了优化。
+
+> 📖 **文档**: https://docs.qinyimo.cn/ | 🎮 **在线演示**: https://example.qinyimo.cn/
 
 ## 🎯 为什么需要 TypeScript 版本？
 
@@ -41,7 +45,6 @@ TypeScript 版本通过以下优化解决了这个问题：
 2. **Map 数据结构** - 使用 Map 代替 Object，O(1) 查找性能
 3. **类型安全** - 完整的 TypeScript 类型定义
 4. **更小体积** - 优化后的包体积减少约 5%
-5. **Bug 修复** - 修复了 `filterId` 函数逻辑错误
 
 ## 📦 安装
 

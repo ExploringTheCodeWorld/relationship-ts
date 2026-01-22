@@ -477,10 +477,11 @@
     <!-- 先加载模式数据 -->
     <script src="./dist/relationship-mode.min.js"></script>
 
-    <!-- 引入TypeScript编译后的模块 -->
-    <script type="module">
-        import relationship from './dist/relationship.min.mjs';
+    <!-- 引入主库 UMD 版本 -->
+    <script src="./dist/relationship.min.js"></script>
 
+    <script>
+        // 使用全局变量 relationship
         // 显示数据量
         document.getElementById('dataCount').textContent = relationship.dataCount || '3000+';
 

@@ -1,14 +1,29 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
+
 <head>
-    <meta charset="utf-8"/>
+    <meta charset="utf-8" />
     <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
-    <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=0"/>
-    <meta name="keywords" content="家庭称谓,亲戚称呼,亲戚称谓,亲戚叫法,亲属关系,亲属称谓,关系计算器,亲戚计算器,称呼计算器,称谓计算器,辈分计算器,亲戚关系大全,亲戚称呼大全"/>
-    <meta name="description" content="中国亲戚关系计算器 - TypeScript优化版"/>
+    <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=0" />
+    <meta name="keywords" content="家庭称谓,亲戚称呼,亲戚称谓,亲戚叫法,亲属关系,亲属称谓,关系计算器,亲戚计算器,称呼计算器,称谓计算器,辈分计算器,亲戚关系大全,亲戚称呼大全" />
+    <meta name="description" content="中国亲戚关系计算器 - TypeScript优化版" />
+    <script>
+        var _hmt = _hmt || [];
+        (function () {
+            var hm = document.createElement("script");
+            hm.src = "https://hm.baidu.com/hm.js?f582584777433a25caa61e9275be33c5";
+            var s = document.getElementsByTagName("script")[0];
+            s.parentNode.insertBefore(hm, s);
+        })();
+    </script>
+    
+
     <title>亲戚关系计算器 - TypeScript版</title>
     <style>
-        * { box-sizing: border-box; }
+        * {
+            box-sizing: border-box;
+        }
+
         body {
             font: 14px/1.5 "Microsoft YaHei", sans-serif;
             margin: 0;
@@ -16,44 +31,52 @@
             background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
             min-height: 100vh;
         }
+
         .container {
             max-width: 1200px;
             margin: 0 auto;
             background: #fff;
             border-radius: 12px;
-            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
             overflow: hidden;
         }
+
         .header {
             background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
             color: #fff;
             padding: 30px;
             text-align: center;
         }
+
         .header h1 {
             margin: 0 0 10px 0;
             font-size: 28px;
         }
+
         .header .subtitle {
             opacity: 0.9;
             font-size: 14px;
         }
+
         .header .version-badge {
             display: inline-block;
-            background: rgba(255,255,255,0.2);
+            background: rgba(255, 255, 255, 0.2);
             padding: 4px 12px;
             border-radius: 20px;
             font-size: 12px;
             margin-top: 10px;
         }
+
         .main {
             padding: 30px;
         }
+
         .tabs {
             display: flex;
             border-bottom: 2px solid #e0e0e0;
             margin-bottom: 20px;
         }
+
         .tab {
             padding: 12px 24px;
             cursor: pointer;
@@ -64,13 +87,16 @@
             transition: all 0.3s;
             position: relative;
         }
+
         .tab:hover {
             color: #667eea;
         }
+
         .tab.active {
             color: #667eea;
             font-weight: bold;
         }
+
         .tab.active::after {
             content: '';
             position: absolute;
@@ -80,36 +106,45 @@
             height: 2px;
             background: #667eea;
         }
+
         .panel {
             display: none;
         }
+
         .panel.active {
             display: block;
         }
+
         .form-group {
             margin-bottom: 20px;
         }
+
         .form-group label {
             display: block;
             margin-bottom: 8px;
             color: #333;
             font-weight: 500;
         }
+
         .radio-group {
             display: flex;
             gap: 15px;
             flex-wrap: wrap;
         }
+
         .radio-label {
             display: flex;
             align-items: center;
             gap: 5px;
             cursor: pointer;
         }
+
         .radio-label input[type="radio"] {
             margin: 0;
         }
-        textarea, input[type="text"] {
+
+        textarea,
+        input[type="text"] {
             width: 100%;
             padding: 12px;
             border: 1px solid #ddd;
@@ -118,14 +153,18 @@
             font-family: inherit;
             transition: border-color 0.3s;
         }
-        textarea:focus, input[type="text"]:focus {
+
+        textarea:focus,
+        input[type="text"]:focus {
             outline: none;
             border-color: #667eea;
         }
+
         textarea {
             min-height: 80px;
             resize: vertical;
         }
+
         .result-box {
             background: #f8f9fa;
             border-radius: 6px;
@@ -134,12 +173,14 @@
             white-space: pre-wrap;
             word-break: break-all;
         }
+
         .btn-group {
             display: flex;
             gap: 10px;
             flex-wrap: wrap;
             margin-bottom: 15px;
         }
+
         .btn {
             padding: 10px 20px;
             border: none;
@@ -148,36 +189,58 @@
             font-size: 14px;
             transition: all 0.3s;
         }
+
         .btn:hover {
             transform: translateY(-2px);
-            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
         }
-        .btn-primary { background: #667eea; color: #fff; }
-        .btn-success { background: #28a745; color: #fff; }
-        .btn-danger { background: #dc3545; color: #fff; }
-        .btn-warning { background: #ffc107; color: #333; }
+
+        .btn-primary {
+            background: #667eea;
+            color: #fff;
+        }
+
+        .btn-success {
+            background: #28a745;
+            color: #fff;
+        }
+
+        .btn-danger {
+            background: #dc3545;
+            color: #fff;
+        }
+
+        .btn-warning {
+            background: #ffc107;
+            color: #333;
+        }
+
         .btn-small {
             padding: 6px 12px;
             font-size: 13px;
             background: #e9ecef;
             color: #333;
         }
+
         .btn-small:hover {
             background: #667eea;
             color: #fff;
         }
+
         .btn-small:disabled {
             opacity: 0.4;
             cursor: not-allowed;
             background: #e9ecef !important;
             color: #999 !important;
         }
+
         .quick-btns {
             display: flex;
             gap: 8px;
             flex-wrap: wrap;
             margin-bottom: 15px;
         }
+
         .info-box {
             background: #e7f3ff;
             border-left: 4px solid #2196F3;
@@ -185,14 +248,17 @@
             border-radius: 4px;
             margin-top: 20px;
         }
+
         .info-box h4 {
             margin: 0 0 10px 0;
             color: #1976D2;
         }
+
         .info-box p {
             margin: 5px 0;
             color: #555;
         }
+
         .stats {
             display: flex;
             justify-content: center;
@@ -202,43 +268,52 @@
             border-radius: 8px;
             margin-bottom: 20px;
         }
+
         .stat-item {
             text-align: center;
         }
+
         .stat-value {
             font-size: 28px;
             font-weight: bold;
             color: #667eea;
         }
+
         .stat-label {
             color: #666;
             font-size: 12px;
         }
+
         .features {
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
             gap: 15px;
             margin-top: 30px;
         }
+
         .feature-card {
             background: #f8f9fa;
             padding: 20px;
             border-radius: 8px;
             text-align: center;
         }
+
         .feature-icon {
             font-size: 32px;
             margin-bottom: 10px;
         }
+
         .feature-title {
             font-weight: bold;
             margin-bottom: 8px;
             color: #333;
         }
+
         .feature-desc {
             color: #666;
             font-size: 13px;
         }
+
         .footer {
             text-align: center;
             padding: 20px;
@@ -246,15 +321,32 @@
             font-size: 13px;
             border-top: 1px solid #e0e0e0;
         }
+
         @media (max-width: 768px) {
-            .main { padding: 15px; }
-            .tabs { overflow-x: auto; }
-            .tab { padding: 10px 15px; white-space: nowrap; }
-            .btn-group { flex-direction: column; }
-            .btn { width: 100%; }
+            .main {
+                padding: 15px;
+            }
+
+            .tabs {
+                overflow-x: auto;
+            }
+
+            .tab {
+                padding: 10px 15px;
+                white-space: nowrap;
+            }
+
+            .btn-group {
+                flex-direction: column;
+            }
+
+            .btn {
+                width: 100%;
+            }
         }
     </style>
 </head>
+
 <body>
     <div class="container">
         <div class="header">
@@ -581,12 +673,12 @@
                             lastPerson.includes('男')) {
                             lastSex = 1;
                         } else if (lastPerson.includes('老婆') || lastPerson.includes('妻子') ||
-                               lastPerson.includes('母') || lastPerson.includes('姐') ||
-                               lastPerson.includes('妹') || lastPerson.includes('女') ||
-                               lastPerson.includes('婆') || lastPerson.includes('奶') ||
-                               lastPerson.includes('姑') || lastPerson.includes('姨') ||
-                               lastPerson.includes('嫂') || lastPerson.includes('媳') ||
-                               lastPerson.includes('女')) {
+                            lastPerson.includes('母') || lastPerson.includes('姐') ||
+                            lastPerson.includes('妹') || lastPerson.includes('女') ||
+                            lastPerson.includes('婆') || lastPerson.includes('奶') ||
+                            lastPerson.includes('姑') || lastPerson.includes('姨') ||
+                            lastPerson.includes('嫂') || lastPerson.includes('媳') ||
+                            lastPerson.includes('女')) {
                             lastSex = 0;
                         }
                     }
@@ -822,4 +914,5 @@
         });
     </script>
 </body>
+
 </html>

@@ -89,6 +89,205 @@ export function getOptimal(options: OptimalParams): {
   return { from, to, sex };
 }
 
+// ============================================================================
+// getSelectors 相关辅助函数 - 拆分以降低复杂度
+// ============================================================================
+
+/**
+ * 标准化输入文本
+ * 处理"之"、"吾"、"我"等词汇
+ */
+function normalizeInput(str: string): string {
+  return str
+    .replace(/之/g, '的')
+    .replace(/吾之?(.+)/, '$1')
+    .replace(/我的?(.+)/, '$1');
+}
+
+/**
+ * 口语标准化
+ * 处理"家的"等口语化表达
+ */
+function normalizeColloquial(str: string): string {
+  // 处理"家的孩子/儿子/女儿"
+  if (/[^娘婆岳亲]家的?(孩子|儿子|女儿)/.test(str)) {
+    str = str.replace(/家的?/, '的');
+  }
+
+  // 处理各种家族关系口语表达
+  return str
+    .replace(/(舅|姑)+(爸|父|丈|妈|母)?家的?(哥|姐|弟|妹)+/, '$1表$3')
+    .replace(/(舅|姑)+(爸|父|丈|妈|母)?家的?/, '$1表')
+    .replace(/(伯|叔)+(父|母)?家的?(哥|姐|弟|妹)+/, '堂$3')
+    .replace(/(伯|叔)+(父|母)?家的?/, '堂')
+    .replace(/姨+(爸|父|丈|妈|母)?家的?(哥|姐|弟|妹)+/, '姨$2')
+    .replace(/姨+(爸|父|丈|妈|母)?家的?/, '姨');
+}
+
+/**
+ * 扩展关键词
+ * 通过词义扩展和同义词替换生成更多关键词
+ * 使用迭代实现避免递归深度问题
+ */
+function expandKeywords(name: string): string[] {
+  const keywords = new Set<string>([name]);
+  const queue: string[] = [name];
+  const maxIterations = 100; // 防止无限循环
+  let iterations = 0;
+
+  while (queue.length > 0 && iterations < maxIterations) {
+    iterations++;
+    const currentName = queue.shift()!;
+
+    // 词义扩展
+    for (const rule of replaceRules) {
+      for (const word of rule.arr) {
+        const newName = currentName.replace(rule.exp, word);
+        if (newName !== currentName && !keywords.has(newName)) {
+          keywords.add(newName);
+          queue.push(newName);
+        }
+      }
+    }
+
+    // 同义词替换
+    for (const [source, target] of Object.entries(similarMap)) {
+      const name1 = currentName.replace(source, target);
+      const name2 = currentName.replace(target, source);
+      if (name1 !== currentName && !keywords.has(name1)) {
+        keywords.add(name1);
+      }
+      if (name2 !== currentName && !keywords.has(name2)) {
+        keywords.add(name2);
+      }
+    }
+  }
+
+  return Array.from(keywords);
+}
+
+/**
+ * 标准化关键词
+ * 将方言中的"小"字变体统一处理
+ */
+function normalizeKeyword(keyword: string): string {
+  return keyword.replace(/^[尕幺细满碎晚末尾幼]/, '小');
+}
+
+/**
+ * 处理排行匹配
+ * 根据关键词中的排行信息查找对应的关系链
+ */
+function processRankingMatch(
+  normalizedKeyword: string,
+  itemsMap: string[][]
+): void {
+  const match = normalizedKeyword.match(/^[大小]|^[一二三四五六七八九十]+/);
+  if (!match) return;
+
+  const xName = normalizedKeyword.replace(match[0], '几');
+  const rName = normalizedKeyword.replace(match[0], '');
+  const num = zh2number(match[0]);
+
+  const namesToCheck = [xName, rName, normalizedKeyword];
+
+  namesToCheck.forEach((n, index) => {
+    const ids = cache.getTitleToChain(n);
+    if (ids && ids.length) {
+      for (const id of ids) {
+        const newId = id
+          .replace(/(,[hw])$/, `&${num}$1`)
+          .replace(/([^hw]+)$/, `$1&${num}`);
+        // 直系祖辈不参与排序
+        if (!/^[mf,]+$/.test(id) && !/^[从世]/.test(n)) {
+          itemsMap[index].push(newId);
+        }
+      }
+    }
+  });
+}
+
+/**
+ * 通过关键词查找关系链
+ * 返回直接匹配的关系链和排行匹配的关系链
+ */
+function findChainsByKeywords(keywords: string[]): {
+  directItems: string[];
+  rankingItems: string[][];
+} {
+  const directItems: string[] = [];
+  const rankingItems: string[][] = [[], [], []];
+
+  for (const keyword of keywords) {
+    const normalizedKeyword = normalizeKeyword(keyword);
+
+    // 处理排行匹配
+    processRankingMatch(normalizedKeyword, rankingItems);
+
+    // 直接匹配
+    const cachedChains = cache.getTitleToChain(normalizedKeyword);
+    if (cachedChains) {
+      directItems.push(...cachedChains);
+    }
+  }
+
+  return { directItems, rankingItems };
+}
+
+/**
+ * 选择最佳匹配结果
+ * 优先使用直接匹配，其次使用排行匹配
+ */
+function selectBestItems(
+  directItems: string[],
+  rankingItems: string[][]
+): string[] {
+  if (directItems.length > 0) {
+    return directItems;
+  }
+
+  // 如找不到直接匹配结果，使用排行匹配
+  for (const items of rankingItems) {
+    if (items.length > 0) {
+      return items;
+    }
+  }
+
+  return [];
+}
+
+/**
+ * 组合关系链结果
+ * 将当前结果与新的关系链项组合
+ */
+function combineResults(prevResults: string[], newItems: string[]): string[] {
+  const combined: string[] = [];
+  const baseResults = prevResults.length > 0 ? prevResults : [''];
+
+  for (const prev of baseResults) {
+    for (const item of newItems) {
+      combined.push(prev + (item ? `,${item}` : ''));
+    }
+  }
+
+  return combined;
+}
+
+/**
+ * 处理单个称谓词
+ * 扩展关键词并查找对应的关系链
+ */
+function processSingleName(name: string): string[] {
+  // 扩展关键词
+  const keywords = expandKeywords(name);
+
+  // 查找关系链
+  const { directItems, rankingItems } = findChainsByKeywords(keywords);
+
+  // 选择最佳匹配
+  return selectBestItems(directItems, rankingItems);
+}
+
 /**
  * 中文获取选择器
  * 将中文称谓转换为关系链数组
@@ -102,124 +301,30 @@ export function getSelectors(str: string): string[] {
   }
 
   // 标准化输入
-  str = str
-    .replace(/之/g, '的')
-    .replace(/吾之?(.+)/, '$1')
-    .replace(/我的?(.+)/, '$1');
+  str = normalizeInput(str);
+  str = normalizeColloquial(str);
 
-  // 口语标准化
-  if (/[^娘婆岳亲]家的?(孩子|儿子|女儿)/.test(str)) {
-    str = str.replace(/家的?/, '的');
-  }
-
-  str = str
-    .replace(/(舅|姑)+(爸|父|丈|妈|母)?家的?(哥|姐|弟|妹)+/, '$1表$3')
-    .replace(/(舅|姑)+(爸|父|丈|妈|母)?家的?/, '$1表')
-    .replace(/(伯|叔)+(父|母)?家的?(哥|姐|弟|妹)+/, '堂$3')
-    .replace(/(伯|叔)+(父|母)?家的?/, '堂')
-    .replace(/姨+(爸|父|丈|妈|母)?家的?(哥|姐|弟|妹)+/, '姨$2')
-    .replace(/姨+(爸|父|丈|妈|母)?家的?/, '姨');
-
-  const lists = str.split('的');
+  // 按"的"分割处理
+  const nameParts = str.split('的');
   let result: string[] = [];
   let isMatch = true;
 
-  while (lists.length) {
-    const name = lists.shift()!;
-    let items: string[] = [];
-    const keywords: string[] = [name];
-
-    // 词义扩展和同义词替换
-    const expandKeywords = (currentName: string): void => {
-      // 词义扩展
-      for (const rule of replaceRules) {
-        for (const word of rule.arr) {
-          const newName = currentName.replace(rule.exp, word);
-          if (newName !== currentName) {
-            keywords.push(newName);
-            expandKeywords(newName);
-          }
-        }
-      }
-
-      // 同义词替换
-      for (const [source, target] of Object.entries(similarMap)) {
-        const name1 = currentName.replace(source, target);
-        const name2 = currentName.replace(target, source);
-        if (name1 !== currentName) {
-          keywords.push(name1);
-        }
-        if (name2 !== currentName) {
-          keywords.push(name2);
-        }
-      }
-    };
-
-    expandKeywords(name);
-
-    // 通过关键词找关系
-    const itemsMap: string[][] = [[], [], []];
-
-    for (const keyword of keywords) {
-      const normalizedKeyword = keyword.replace(/^[尕幺细满碎晚末尾幼]/, '小');
-      const match = normalizedKeyword.match(/^[大小]|^[一二三四五六七八九十]+/);
-
-      if (match) {
-        // 匹配排序
-        const xName = normalizedKeyword.replace(match[0], '几');
-        const rName = normalizedKeyword.replace(match[0], '');
-        const num = zh2number(match[0]);
-
-        [xName, rName, normalizedKeyword].forEach((n, index) => {
-          const ids = cache.getTitleToChain(n);
-          if (ids && ids.length) {
-            for (const id of ids) {
-              const newId = id.replace(/(,[hw])$/, `&${num}$1`).replace(/([^hw]+)$/, `$1&${num}`);
-              // 直系祖辈不参与排序
-              if (!/^[mf,]+$/.test(id) && !/^[从世]/.test(n)) {
-                itemsMap[index].push(newId);
-              }
-            }
-          }
-        });
-      }
-
-      const cached = cache.getTitleToChain(normalizedKeyword);
-      if (cached) {
-        items.push(...cached);
-      }
-    }
-
-    // 如找不到结果，再判断排行问题
-    for (const itemsX of itemsMap) {
-      if (!items.length && itemsX.length) {
-        items = itemsX;
-        break;
-      }
-    }
+  for (const name of nameParts) {
+    const items = processSingleName(name);
 
     // 完全匹配不到结果
-    if (!items.length) {
+    if (items.length === 0) {
       isMatch = false;
     }
 
-    const res: string[] = [];
-    if (!result.length) {
-      result = [''];
-    }
-
-    for (const a of result) {
-      for (const b of items) {
-        res.push(a + (b ? `,${b}` : ''));
-      }
-    }
-
-    result = res;
+    // 组合结果
+    result = combineResults(result, items);
   }
 
+  // 过滤并缓存结果
   const finalResult = isMatch ? filterId(result) : [];
-  // 存入缓存
   queryCache.setSelector(originalStr, finalResult);
+
   return finalResult;
 }
 

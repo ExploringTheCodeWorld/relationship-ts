@@ -75,6 +75,7 @@ export default defineConfig({
           items: [
             { text: "关系链语法", link: "/guide/chain-syntax" },
             { text: "性能对比", link: "/guide/performance" },
+            { text: "测试", link: "/guide/testing" },
           ],
         },
       ],

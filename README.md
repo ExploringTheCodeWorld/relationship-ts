@@ -276,9 +276,45 @@ pnpm run dev
 
 # 类型检查
 pnpm run type-check
+```
 
-# 运行测试
-pnpm run test
+## 🧪 测试
+
+项目使用 [Vitest](https://vitest.dev/) 作为测试框架，包含 **322 个测试用例**，覆盖从纯函数单元测试到复杂亲属关系的端到端回归测试。
+
+```bash
+# 运行全部测试
+pnpm test
+
+# 监听模式（开发时自动重跑）
+pnpm test:watch
+
+# 运行测试并生成覆盖率报告
+pnpm test:coverage
+```
+
+### 测试结构
+
+```
+tests/
+├── setup.ts                        # 全局初始化
+├── utils/
+│   ├── unit.test.ts                # zh2number / number2zh 纯函数
+│   └── options.test.ts             # 自然语言表达式解析
+├── core/
+│   ├── lru.test.ts                 # LRU 缓存淘汰策略
+│   ├── cache.test.ts               # OptimizedCache 称谓映射
+│   ├── mode.test.ts                # 方言模式切换与合并
+│   ├── id.test.ts                  # 关系链逆转、世代计算、称谓查找、合称
+│   └── selector.test.ts            # 中文→关系链转换、选择器合并与展开
+├── rules/
+│   └── expression.test.ts          # 自然语言表达式规则匹配
+├── data/
+│   └── integrity.test.ts           # 数据格式完整性校验
+├── integration/
+│   └── relationship.test.ts        # relationship() 主函数集成测试
+└── regression/
+    └── queries.test.ts             # 98 条亲属关系回归测试（含五辈以上、堂表亲、姻亲等）
 ```
 
 ## 📊 性能基准测试

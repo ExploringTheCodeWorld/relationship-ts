@@ -29,6 +29,15 @@ pnpm run type-check
 # 构建
 pnpm run build
 
+# 运行测试
+pnpm test
+
+# 监听模式（开发时自动重跑测试）
+pnpm test:watch
+
+# 运行测试并生成覆盖率报告
+pnpm test:coverage
+
 # 构建文档
 pnpm run docs:dev
 ```
@@ -50,6 +59,7 @@ relationship-ts/
 │   ├── locale/         # 方言数据
 │   ├── types.ts        # 类型定义
 │   └── index.ts        # 主入口
+├── tests/              # 测试文件
 ├── docs/               # 文档
 ├── dist/               # 构建产物
 ├── rollup.config.mjs   # Rollup配置
@@ -70,7 +80,8 @@ relationship-ts/
 - 使用 TypeScript 编写所有代码
 - 遵循现有的代码风格
 - 为新功能添加类型定义
-- 确保所有测试通过
+- 确保所有测试通过（`pnpm test`）
+- 为新功能或 bug 修复添加对应的测试用例（参考 [测试文档](/guide/testing)）
 - 更新相关文档
 
 ## 报告问题

@@ -45,13 +45,17 @@
     "docs:dev": "vitepress dev docs",
     "docs:build": "vitepress build docs",
     "docs:preview": "vitepress preview docs",
-    "docs:deploy": "node scripts/build-docs.mjs"
+    "docs:deploy": "node scripts/build-docs.mjs",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:coverage": "vitest run --coverage"
   },
   "devDependencies": {
     "@rollup/plugin-node-resolve": "^15.3.0",
     "@rollup/plugin-terser": "^0.4.4",
     "@rollup/plugin-typescript": "^11.1.6",
     "@types/node": "^20.10.0",
+    "@vitest/coverage-v8": "^4.0.18",
     "gulp": "^5.0.0",
     "gulp-cht": "^2.0.20",
     "gulp-rename": "^2.0.0",
@@ -61,7 +65,8 @@
     "through2": "^4.0.2",
     "tslib": "^2.6.2",
     "typescript": "^5.3.0",
-    "vitepress": "^1.6.4"
+    "vitepress": "^1.6.4",
+    "vitest": "^4.0.18"
   },
   "keywords": [
     "relationship",

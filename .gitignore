@@ -3,3 +3,4 @@ dist/
 docs-dist/
 package-lock.json
 pnpm-local.yaml
+CLAUDE.md
